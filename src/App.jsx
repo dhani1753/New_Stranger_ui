@@ -38,18 +38,19 @@ const ProtectedRoute = ({ element }) => {
 
   if (!token) {
     toast.error("Please log in first!");
-    return <Navigate to="/signin" replace />;
+    return <Navigate to="/login" replace />; // ✅ go to login
   }
 
   return <LoaderWrapper>{element}</LoaderWrapper>;
 };
+
 
 const App = () => {
   return (
     <Router>
       <Toaster position="top-center" reverseOrder={false} />
       <Routes>
-        <Route path="/" element={<Desktop />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/signin" element={<SigninOtp />} />
         <Route path="/login" element={<Login />} />
         {/* Protected Routes */}
@@ -65,12 +66,12 @@ const App = () => {
         <Route path="/vision-view" element={<ProtectedRoute element={<VisionHomeView />} />} />
         <Route path="/summary" element={<ProtectedRoute element={<DailySummary />} />} />
         <Route path="/statistics" element={<ProtectedRoute element={<Statistics />} />} />
-        <Route path="/region" element={<ProtectedRoute element={<Region />} />} />
-        <Route path="/services" element={<ProtectedRoute element={<Services />} />} />
+        <Route path="/rervices" element={<ProtectedRoute element={<Services />} />} />
         <Route path="/branch" element={<ProtectedRoute element={<Branch />} />} />
-        <Route path="/center" element={<ProtectedRoute element={<Centre />} />} />
-        <Route path="/statistics/graph-view" element={<ProtectedRoute element={<RegionGraph />} />} />
+        <Route path="/region" element={<ProtectedRoute element={<Region />} />} />
+        <Route path="/sentistics/graph-view" element={<ProtectedRoute element={<RegionGraph />} />} />
         <Route path="/statistics/region-data" element={<ProtectedRoute element={<RegionData />} />} />
+        <Route path="/stater" element={<ProtectedRoute element={<Centre />} />} />
         <Route path="/statistics/branch-data" element={<ProtectedRoute element={<BranchData />} />} />
         <Route path="/statistics/center-data" element={<ProtectedRoute element={<CenterData />} />} />
         <Route path="/statistics/graph-view/branch" element={<ProtectedRoute element={<BranchGraph />} />} />

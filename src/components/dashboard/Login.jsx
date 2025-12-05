@@ -12,33 +12,45 @@ const Login = () => {
   const navigate = useNavigate();
 
   const handleLogin = async () => {
+    if (!loginId || !pin) {
+      toast.error("Please enter both UserID and PIN");
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/api/users/login`,
-        { loginId, pin }
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`, // ✅ updated URL
+        { loginId, pin },
+        { withCredentials: true } // ✅ allow cookies from backend
       );
 
-      const { token, role, user } = response.data; // Extract user data from response
+      const { token, user, message } = response.data;
+      const role = user?.role;
 
+      // ✅ role now comes from user (tokenPayload) not top-level
       if (role !== "OT") {
-        toast.error("Access Denied");
+        toast.error("Access Denied: Only OT users can log in");
         setLoading(false);
         return;
       }
 
-      // Store token and user details in localStorage
-      localStorage.setItem("token", token);
-      localStorage.setItem("userRole", role);
-
-      // Store user details as JSON string
-      if (user) {
-        localStorage.setItem("userDetails", JSON.stringify(user));
-        localStorage.setItem("user", JSON.stringify(user)); // Keep both for compatibility
+      // ✅ Store token & user details
+      if (token) {
+        localStorage.setItem("token", token);
+        axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       }
 
-      toast.success("Login successful!");
-      navigate("/dashboard");
+      if (user) {
+        localStorage.setItem("userRole", role);
+        localStorage.setItem("userDetails", JSON.stringify(user));
+        localStorage.setItem("user", JSON.stringify(user)); // for compatibility
+      }
+
+      toast.success(message || "Login successful!");
+
+      // ✅ Navigate to dashboard after login
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       console.error(
         "Login error:",
@@ -91,13 +103,13 @@ const Login = () => {
           onClick={handleLogin}
           disabled={loading}
         >
-          Log in
+          {loading ? "Logging in..." : "Log in"}
         </button>
 
         <button
           className="text-white text-sm font-semibold rounded-2xl w-[20vw] px-8 py-4 mt-5 hover:bg-[#333] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ background: "#222" }}
-          onClick={() => (window.location.href = "/signin")}
+          onClick={() => navigate("/signin")}
           disabled={loading}
         >
           Login With OTP
