@@ -56,7 +56,7 @@ const Drawer = ({ isOpen, onClose, regionId, fetchRegions }) => {
             } else {
                 // Adding new region
                 const response = await axios.post(
-                    `${BASE_URL}/api/regions/add`,
+                    `${BASE_URL}/api/regions/`,
                     { name: formData.name, shortCode: formData.shortCode },
                     { headers: { Authorization: `Bearer ${token}` } }
                 );
